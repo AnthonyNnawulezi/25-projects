@@ -73,7 +73,7 @@ function Quiz() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
   const [selectedOptions, setSelectedOptions] = useState(
-    new Array(questions.length).fill(null)
+    new Array(questions.length).fill(null),
   );
   const [showResult, setShowResult] = useState(false);
 

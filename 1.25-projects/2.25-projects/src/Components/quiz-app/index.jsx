@@ -48,22 +48,6 @@ function Quiz() {
 
       setQuizQuestions(apiQuestions);
 
-      //   if (apiQuestions) {
-      //     apiQuestions.forEach((quizQuestion) => {
-      //       const { question, correct_answer, incorrect_answers, category } =
-      //         quizQuestion;
-      //       setQuizCategory(category);
-      //       setQuizInCorrectAnswers(incorrect_answers);
-      //       setQuizCorrectAnswers(correct_answer);
-      //       setQuizQuestion(question);
-      //       setQuestionNumber((prev) => prev + 1);
-
-      //       const options = [...incorrect_answers, correct_answer];
-
-      //       setQuestionOptions(options);
-      //     });
-      //   }
-
       showQuestion(apiQuestions, 0); // show the first question
     } catch (error) {
       <p>{error}</p>;
