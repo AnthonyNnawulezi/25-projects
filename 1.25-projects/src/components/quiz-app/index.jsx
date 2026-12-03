@@ -192,6 +192,24 @@ function Quiz() {
     setIsFinished(false);
     setCurrentIndex(0);
     setSelectedAnswers({});
+
+    const response = await fetch(QUIZ_API_URL);
+
+    if (!response.ok) {
+      throw new Error(
+        `Could not load questions (error ${response.status}). Please wait a few seconds and try again.`,
+      );
+    }
+
+    const data = await response.json();
+
+    if (
+      data.response_code !== 0 ||
+      !Array.isArray(data.results) ||
+      data.results.length === 0
+    ) {
+      throw new Error("No questions available. Please try again.");
+    }
   }
 }
 
