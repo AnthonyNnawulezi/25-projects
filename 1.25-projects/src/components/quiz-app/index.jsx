@@ -178,6 +178,21 @@ function shuffleArray(items) {
   return copy;
 }
 
+function formatQuestion(apiQuestion) {
+  const correctAnswer = decodeURIComponent(apiQuestion.correct_answer);
+  const incorrectAnswers = apiQuestion.incorrect_answers.map((answer) =>
+    decodeURIComponent(answer),
+  );
+
+  return {
+    category: decodeURIComponent(apiQuestion.category),
+    questionText: decodeURIComponent(apiQuestion.question),
+    correctAnswer: correctAnswer,
+    // Shuffle ONCE here, so the correct answer is not always in the same spot
+    options: shuffleArray([...incorrectAnswers, correctAnswer]),
+  };
+}
+
 function Quiz() {
   const [questions, setQuestions] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
