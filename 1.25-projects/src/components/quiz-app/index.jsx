@@ -185,6 +185,14 @@ function Quiz() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [isFinished, setIsFinished] = useState(false);
+
+  async function loadQuestions() {
+    setIsLoading(true);
+    setErrorMessage("");
+    setIsFinished(false);
+    setCurrentIndex(0);
+    setSelectedAnswers({});
+  }
 }
 
 export default Quiz;
