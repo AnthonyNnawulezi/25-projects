@@ -202,28 +202,43 @@ function Quiz() {
   const [isFinished, setIsFinished] = useState(false);
 
   async function loadQuestions() {
-    setIsLoading(true);
-    setErrorMessage("");
-    setIsFinished(false);
-    setCurrentIndex(0);
-    setSelectedAnswers({});
+    try {
+      setIsLoading(true);
+      setErrorMessage("");
+      setIsFinished(false);
+      setCurrentIndex(0);
+      setSelectedAnswers({});
 
-    const response = await fetch(QUIZ_API_URL);
+      const response = await fetch(QUIZ_API_URL);
 
-    if (!response.ok) {
-      throw new Error(
-        `Could not load questions (error ${response.status}). Please wait a few seconds and try again.`,
-      );
-    }
+      if (!response.ok) {
+        throw new Error(
+          `Could not load questions (error ${response.status}). Please wait a few seconds and try again.`,
+        );
+      }
 
-    const data = await response.json();
+      const data = await response.json();
 
-    if (
-      data.response_code !== 0 ||
-      !Array.isArray(data.results) ||
-      data.results.length === 0
-    ) {
-      throw new Error("No questions available. Please try again.");
+      if (
+        data.response_code !== 0 ||
+        !Array.isArray(data.results) ||
+        data.results.length === 0
+      ) {
+        throw new Error("No questions available. Please try again.");
+      }
+
+      setQuestions(data.results.map(formatQuestion));
+
+      // Reset all quiz state for a fresh run. or the one above
+      //   setQuestions(preparedQuestions);
+      //   setCurrentIndex(0);
+      //   setSelectedAnswers({});
+      //   setIsFinished(false);
+    } catch (error) {
+      console.error(error);
+      setErrorMessage(error.message); // store the message so we can show it on screen
+    } finally {
+      setIsLoading(false);
     }
   }
 }
