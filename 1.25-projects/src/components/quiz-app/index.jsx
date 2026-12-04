@@ -253,6 +253,13 @@ function Quiz() {
   const score = questions.filter(
     (question, index) => selectedAnswers[index] === question.correctAnswer,
   ).length;
+
+  function handleAnswerClick(answer) {
+    setSelectedAnswers((previousAnswers) => ({
+      ...previousAnswers,
+      [currentIndex]: answer,
+    }));
+  }
 }
 
 export default Quiz;
