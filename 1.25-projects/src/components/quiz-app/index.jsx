@@ -260,6 +260,18 @@ function Quiz() {
       [currentIndex]: answer,
     }));
   }
+
+  function goToPreviousQuestion() {
+    setCurrentIndex(currentIndex - 1);
+  }
+
+  function goToNextQuestion() {
+    if (isLastQuestion) {
+      setIsFinished(true);
+    } else {
+      setCurrentIndex(currentIndex + 1);
+    }
+  }
 }
 
 export default Quiz;
