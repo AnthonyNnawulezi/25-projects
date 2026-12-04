@@ -241,6 +241,18 @@ function Quiz() {
       setIsLoading(false);
     }
   }
+
+  useEffect(() => {
+    loadQuestions();
+  }, []);
+
+  const currentQuestion = questions[currentIndex];
+  const selectedAnswer = selectedAnswers[currentIndex];
+  const isLastQuestion = currentIndex === questions.length - 1;
+
+  const score = questions.filter(
+    (question, index) => selectedAnswers[index] === question.correctAnswer,
+  ).length;
 }
 
 export default Quiz;
