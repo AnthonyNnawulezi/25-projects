@@ -272,6 +272,41 @@ function Quiz() {
       setCurrentIndex(currentIndex + 1);
     }
   }
+
+  if (isLoading) {
+    return (
+      <main className="quiz-container">
+        <h1>Quiz App</h1>
+        <p>Loading... Please wait</p>
+      </main>
+    );
+  }
+
+  if (errorMessage) {
+    return (
+      <main className="quiz-container">
+        <h1>Quiz App</h1>
+        <p role="alert">{errorMessage}</p>
+        <button type="button" onClick={loadQuestions}>
+          Try again
+        </button>
+      </main>
+    );
+  }
+
+  if (isFinished) {
+    return (
+      <div className="result-container">
+        <p>Quiz Completed</p>
+        <p>
+          Your Score: {score} out of {questions.length}
+        </p>
+        <button type="button" onClick={loadQuestions}>
+          Restart
+        </button>
+      </div>
+    );
+  }
 }
 
 export default Quiz;
