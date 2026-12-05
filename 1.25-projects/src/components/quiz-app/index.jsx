@@ -307,6 +307,51 @@ function Quiz() {
       </div>
     );
   }
+
+  return (
+    <main className="quiz-container">
+      <h1>Quiz App</h1>
+
+      <div className="quiz-options-box">
+        <h2>
+          Question {currentIndex + 1} of {questions.length}
+        </h2>
+        <p className="category">Category: {currentQuestion.category}</p>
+        <div className="question">{currentQuestion.questionText}</div>
+
+        {/* One button for each answer option */}
+        {currentQuestion.options.map((option) => (
+          <button
+            key={option}
+            type="button"
+            // Add the "answer" class only to the option the player picked
+            className={option === selectedAnswer ? "option answer" : "option"}
+            onClick={() => handleAnswerClick(option)}
+          >
+            {option}
+          </button>
+        ))}
+
+        <div className="buttons">
+          <button
+            className="previous-button"
+            type="button"
+            onClick={goToPreviousQuestion}
+            disabled={currentIndex === 0} // nothing before the first question
+          >
+            Previous
+          </button>
+          <button
+            className="next-button"
+            type="button"
+            onClick={goToNextQuestion}
+          >
+            {isLastQuestion ? "Finish" : "Next"}
+          </button>
+        </div>
+      </div>
+    </main>
+  );
 }
 
 export default Quiz;
