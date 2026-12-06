@@ -1,20 +1,46 @@
 .quiz-container {
+  display: flex;
+  flex-direction: column; /* stack the children top to bottom */
+  gap: 30px; /* space between the children */
+  padding: 12px;
   background-color: cadetblue;
-  gap: 30px;
 }
 
-/* .quiz-options-boxtions {
+.quiz-options-box {
   display: flex;
-  justify-content: center;
-} */
+  flex-direction: column;
+  gap: 12px;
+}
+
+.option {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid brown;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
 
 .answer {
   background-color: blueviolet;
+  color: white;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
 }
 
 .previous-button,
 .next-button {
   cursor: pointer;
+}
+
+.previous-button:disabled {
+  cursor: not-allowed;
 }
 
 .result-container {

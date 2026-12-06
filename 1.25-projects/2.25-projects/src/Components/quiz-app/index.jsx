@@ -3,7 +3,8 @@ import "./quiz.css";
 
 const NUMBER_OF_QUESTIONS = 10;
 const QUESTION_TYPE = "multiple";
-const QUIZ_API_URL = `https://opentdb.com/api.php?amount=${NUMBER_OF_QUESTIONS}&type=${QUESTION_TYPE}`;
+// const QUIZ_API_URL = `https://opentdb.com/api.php?amount=${NUMBER_OF_QUESTIONS}&type=${QUESTION_TYPE}`;
+const QUIZ_API_URL = `https://opentdb.com/api.php?amount=${NUMBER_OF_QUESTIONS}&type=${QUESTION_TYPE}&encode=url3986`;
 
 // function Quiz() {
 //   const [quizQuestion, setQuizQuestion] = useState([]);
@@ -236,6 +237,7 @@ function Quiz() {
       setSelectedAnswers({});
 
       const response = await fetch(QUIZ_API_URL);
+      console.log(response);
 
       if (!response.ok) {
         throw new Error(
