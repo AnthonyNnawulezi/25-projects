@@ -198,31 +198,34 @@ const QUIZ_API_URL = `https://opentdb.com/api.php?amount=${NUMBER_OF_QUESTIONS}&
 //   );
 // }
 
+// Decodes HTML entities (like &quot; or &#039;) returned by the trivia API
+function decodeHtmlEntities(text) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(text, "text/html");
+  return doc.documentElement.textContent ?? text;
+}
+
+// Returns a new shuffled copy of an array without mutating the original
 function shuffleArray(items) {
-  // Copy first — never mutate the caller's array.
-  const shuffled = [...items];
-  for (let i = shuffled.length - 1; i > 0; i--) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
     const randomIndex = Math.floor(Math.random() * (i + 1));
-    // Swap two positions using destructuring.
-    [shuffled[i], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[i]];
+    [copy[i], copy[randomIndex]] = [copy[randomIndex], copy[i]];
   }
-  return shuffled;
+  return copy;
 }
 
 function Quiz() {
-  // 1. All questions from the API (each already has a pre-shuffled `options` array)
+  // Core quiz data and UI state
   const [questions, setQuestions] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
+  const [currentOptions, setCurrentOptions] = useState([]);
+  const [selectedAnswers, setSelectedAnswers] = useState({}); // { [questionIndex]: chosenOption }
+  const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [isFinished, setIsFinished] = useState(false);
 
-  useEffect(() => {
-    loadQuestions();
-  }, []);
-
-  // ---- Load (or reload) questions from the API ----------------------------
+  // Loads a fresh set of questions from the API
   async function loadQuestions() {
     try {
       setIsLoading(true);
@@ -230,179 +233,176 @@ function Quiz() {
 
       const response = await fetch(QUIZ_API_URL);
       if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
+        throw new Error("Could not load quiz questions. Please try again.");
       }
 
       const data = await response.json();
-      const apiQuestions = data.results ?? [];
+      const fetchedQuestions = Array.isArray(data.results) ? data.results : [];
 
-      // Edge case: API responded but with an empty list.
-      if (apiQuestions.length === 0) {
-        setErrorMessage("No questions were returned. Please try again.");
-        return;
-      }
-
-      // Pre-shuffle options for each question and store them on the object.
-      const preparedQuestions = apiQuestions.map((question) => ({
-        ...question,
-        options: shuffleArray([
-          ...question.incorrect_answers,
-          question.correct_answer,
-        ]),
-      }));
-
-      // Reset all quiz state for a fresh run.
-      setQuestions(preparedQuestions);
+      setQuestions(fetchedQuestions);
       setCurrentIndex(0);
       setSelectedAnswers({});
       setIsFinished(false);
+
+      // Prepare options for the first question if any were returned
+      if (fetchedQuestions.length > 0) {
+        const first = fetchedQuestions[0];
+        const combined = [...first.incorrect_answers, first.correct_answer];
+        setCurrentOptions(shuffleArray(combined));
+      } else {
+        setCurrentOptions([]);
+      }
     } catch (error) {
-      console.error(error);
       setErrorMessage(
-        "Could not load questions. Please check your connection and try again.",
+        error instanceof Error ? error.message : "Something went wrong.",
       );
+      setQuestions([]);
     } finally {
       setIsLoading(false);
     }
   }
 
-  // ---- Derived values (computed from state — never stored) ----------------
-  const currentQuestion = questions[currentIndex];
-  const currentAnswer = selectedAnswers[currentIndex];
+  // Fetch questions once when the component first mounts
+  useEffect(() => {
+    loadQuestions();
+  }, []);
 
-  // Score is recalculated from `selectedAnswers`, so it can never be
-  // double-counted or go stale.
-  const score = questions.reduce(
-    (total, question, index) =>
-      total + (selectedAnswers[index] === question.correct_answer ? 1 : 0),
-    0,
-  );
-
-  // ---- Event handlers -----------------------------------------------------
-  function handleAnswer(option) {
-    // If this question has already been answered, ignore further clicks.
-    if (currentAnswer !== undefined) return;
-
-    // Save the chosen option for this question.
-    setSelectedAnswers((previous) => ({
-      ...previous,
-      [currentIndex]: option,
+  // Records the user's chosen answer for the current question
+  function handleSelectOption(chosenOption) {
+    setSelectedAnswers((prevAnswers) => ({
+      ...prevAnswers,
+      [currentIndex]: chosenOption,
     }));
   }
 
-  function goToQuestion(index) {
-    // Don't navigate before the first question.
-    if (index < 0) return;
+  // Moves to a target question index, or finishes the quiz past the last question
+  function goToQuestion(targetIndex) {
+    if (targetIndex < 0) return;
 
-    // Past the last question → show the results screen.
-    if (index >= questions.length) {
+    if (targetIndex >= questions.length) {
       setIsFinished(true);
       return;
     }
 
-    setCurrentIndex(index);
+    const nextQuestion = questions[targetIndex];
+    const combined = [
+      ...nextQuestion.incorrect_answers,
+      nextQuestion.correct_answer,
+    ];
+
+    setCurrentIndex(targetIndex);
+    setCurrentOptions(shuffleArray(combined));
   }
 
-  function restartQuiz() {
-    // Load a brand-new set of questions and reset everything.
+  // Resets state and fetches a new quiz
+  function handleRestart() {
     loadQuestions();
   }
 
-  // ---- Rendering: one branch per screen state -----------------------------
-
-  // 1) Loading
-  if (isLoading) {
-    return (
-      <main className="quiz-container">
-        <h1>Quiz App</h1>
-        <p>Loading... Please wait</p>
-      </main>
-    );
+  // Calculates total score from recorded answers
+  function calculateScore() {
+    return questions.reduce((totalScore, questionItem, idx) => {
+      const decodedCorrect = decodeHtmlEntities(questionItem.correct_answer);
+      return selectedAnswers[idx] === decodedCorrect
+        ? totalScore + 1
+        : totalScore;
+    }, 0);
   }
 
-  // 2) Error
-  if (errorMessage) {
-    return (
-      <main className="quiz-container">
-        <h1>Quiz App</h1>
-        <p>{errorMessage}</p>
-        <button type="button" onClick={restartQuiz}>
-          Try Again
-        </button>
-      </main>
-    );
-  }
-
-  // 3) Finished — show the score
+  // Show the final results view once the user finishes the quiz
   if (isFinished) {
+    const finalScore = calculateScore();
+
     return (
-      <div className="result-container">
-        <p>Quiz Completed</p>
+      <section className="result-container">
+        <h2>Quiz Completed!</h2>
         <p>
-          Your Score: {score} out of {questions.length}
+          Your Score: {finalScore} out of {questions.length}
         </p>
-        <button type="button" onClick={restartQuiz}>
-          Restart
+        <button
+          type="button"
+          className="restart-button"
+          onClick={handleRestart}
+        >
+          Restart Quiz
         </button>
-      </div>
+      </section>
     );
   }
 
-  // 4) Safety net — should never happen after the checks above
-  if (!currentQuestion) {
-    return (
-      <main className="quiz-container">
-        <h1>Quiz App</h1>
-        <p>Nothing to display</p>
-      </main>
-    );
-  }
+  const activeQuestion = questions[currentIndex];
+  const selectedOptionForCurrent = selectedAnswers[currentIndex] ?? "";
+  const isLastQuestion =
+    questions.length > 0 && currentIndex === questions.length - 1;
 
-  // 5) The quiz itself
   return (
     <main className="quiz-container">
       <h1>Quiz App</h1>
 
-      <div className="quiz-options-box">
-        <h2>
-          Question {currentIndex + 1} of {questions.length}
-        </h2>
+      {isLoading && <p>Loading questions... Please wait.</p>}
 
-        <div className="question">{currentQuestion.question}</div>
+      {!isLoading && errorMessage && <p role="alert">{errorMessage}</p>}
+      {!isLoading && errorMessage && (
+        <main className="quiz-container">
+          <h1>Quiz App</h1>
+          <p>{errorMessage}</p>
+          <button type="button" onClick={loadQuestions}>
+            Try Again
+          </button>
+        </main>
+      )}
 
-        {/* Answer options */}
-        {currentQuestion.options.map((option, optionIndex) => {
-          const isSelected = currentAnswer === option;
-          return (
-            <div
-              key={`${option}-${optionIndex}`}
-              className={`option ${isSelected ? "answer" : ""}`}
-              onClick={() => handleAnswer(option)}
+      {!isLoading && !errorMessage && activeQuestion && (
+        <>
+          <p>
+            Question {currentIndex + 1} of {questions.length} —{" "}
+            {decodeHtmlEntities(activeQuestion.category)}
+          </p>
+
+          <h2>{decodeHtmlEntities(activeQuestion.question)}</h2>
+
+          <div className="quiz-options-list">
+            {currentOptions.map((rawOption) => {
+              const optionText = decodeHtmlEntities(rawOption);
+              const isSelected = selectedOptionForCurrent === optionText;
+
+              return (
+                <button
+                  key={rawOption}
+                  type="button"
+                  className={`option ${isSelected ? "answer" : ""}`}
+                  onClick={() => handleSelectOption(optionText)}
+                >
+                  {optionText}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="navigation-buttons">
+            <button
+              type="button"
+              className="previous-button"
+              onClick={() => goToQuestion(currentIndex - 1)}
+              disabled={currentIndex === 0}
             >
-              {option}
-            </div>
-          );
-        })}
+              Previous
+            </button>
 
-        <div className="buttons">
-          <button
-            className="previous-button"
-            type="button"
-            onClick={() => goToQuestion(currentIndex - 1)}
-            disabled={currentIndex === 0}
-          >
-            Previous
-          </button>
+            <button
+              type="button"
+              className="next-button"
+              onClick={() => goToQuestion(currentIndex + 1)}
+            >
+              {isLastQuestion ? "Finish Quiz" : "Next"}
+            </button>
+          </div>
+        </>
+      )}
 
-          <button
-            className="next-button"
-            type="button"
-            onClick={() => goToQuestion(currentIndex + 1)}
-          >
-            {currentIndex === questions.length - 1 ? "Finish" : "Next"}
-          </button>
-        </div>
-      </div>
+      {!isLoading && !errorMessage && !activeQuestion && (
+        <p>No questions available right now.</p>
+      )}
     </main>
   );
 }
