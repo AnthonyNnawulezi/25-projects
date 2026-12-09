@@ -1,4 +1,3 @@
-import FormValidation from "../../src/components/Form Validation";
 import "./App.css";
 import BMICalculator from "./Components/BMI Calculator";
 import RippleEffect from "./Components/Button Ripple Effect";
@@ -9,6 +8,7 @@ import DigitalClock from "./Components/Digital Clock";
 import DragAndDrop from "./Components/Drag and Drop";
 import FileUpload from "./Components/File Upload";
 import FilterProducts from "./Components/Filter Products";
+import FormValidation from "./Components/form-validation";
 import MusicPlayer from "./Components/Music Player ";
 import ProductsList from "./Components/Pagination";
 import ProgressStep from "./Components/Progress Step";

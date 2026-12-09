@@ -439,14 +439,12 @@ function Quiz() {
 
         <p className="question">{currentQuestion.question}</p>
 
-        <div className="question-options">
+        <div className="quiz-options-box">
           {currentQuestion.options.map((option, index) => (
             <button
               key={index}
               type="button"
-              className={
-                selectedAnswer === option ? "options answer" : "options"
-              }
+              className={selectedAnswer === option ? "option answer" : "option"}
               aria-pressed={selectedAnswer === option}
               onClick={() => handleAnswerSelect(option)}
             >
