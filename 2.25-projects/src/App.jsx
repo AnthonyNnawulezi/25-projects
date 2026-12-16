@@ -10,6 +10,7 @@ import FileUpload from "./Components/File Upload";
 import FilterProducts from "./Components/Filter Products";
 import FormValidation from "./Components/form-validation";
 import MusicPlayer from "./Components/Music Player ";
+import NestedComments from "./Components/Nested Comments";
 import ProductsList from "./Components/Pagination";
 import ProgressStep from "./Components/Progress Step";
 import Quiz from "./Components/quiz-app";
@@ -38,6 +39,7 @@ function App() {
       <FormValidation />
       <FileUpload />
       <Quiz />
+      <NestedComments />
     </div>
   );
 }
