@@ -1,15 +1,48 @@
-function Comment({ comment, addComment }) {
+import { useState } from "react";
+
+function Comment({ singleComment, setComment }) {
+  const [isReplying, setIsReplying] = useState(false);
+  const [replyText, setReplyText] = useState("");
+  const [replies, setReplies] = useState([]);
+
+  function addReply() {
+    setIsReplying(true);
+    setReplies((previous) => [...previous, replies]);
+  }
+
+  function submit() {
+    setReplies((prev) => [...prev, replyText]);
+    setReplyText("");
+  }
+
+  function cancel() {
+    setComment("");
+    setIsReplying(false);
+  }
   return (
     <section>
-      <p>{comment}</p>
-      <button type="button" onClick={addComment} className="add-comment-button">
+      <p>{singleComment}</p>
+      <button type="button" onClick={addReply} className="add-comment-button">
         Add Reply
       </button>
-      <div className="comment-button">
-        <textarea cols="60" rows="10"></textarea>
-        <button type="button">Submit</button>
-        <button type="button">Cancel</button>
-      </div>
+      {isReplying && (
+        <form className="comment-button">
+          <textarea
+            onChange={(e) => setReplyText(e.target.value)}
+            cols="20"
+            rows="2"
+          ></textarea>
+          <button type="button" onClick={submit}>
+            Submit
+          </button>
+          <button type="button" onClick={cancel}>
+            Cancel
+          </button>
+        </form>
+      )}
+      {replies.map((reply, index) => (
+        <p key={index}>{reply}</p>
+      ))}
     </section>
   );
 }

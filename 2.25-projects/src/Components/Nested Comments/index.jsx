@@ -6,27 +6,28 @@ function NestedComments() {
   const [comment, setComment] = useState("");
 
   function addComment() {
-    commentValues.push();
+    setCommentValues((previous) => [...previous, comment]);
   }
 
   return (
     <main className="nested-comments-container">
       <textarea
-        cols={60}
-        rows={10}
+        cols={20}
+        rows={2}
         onChange={(e) => setComment(e.target.value)}
       ></textarea>
       <button className="add-comment-button" type="button" onClick={addComment}>
         Add Comment
       </button>
       <div className="comment-reply-box">
-        {comment && (
+        {commentValues.map((singleComment) => (
           <Comment
             className={'hide, comment ? "show" : ""'}
-            addComment={addComment}
-            comment={comment}
+            singleComment={singleComment}
+            key={singleComment}
+            setComment={setComment}
           />
-        )}
+        ))}
       </div>
     </main>
   );
