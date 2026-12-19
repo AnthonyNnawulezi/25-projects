@@ -1,5 +1,5 @@
 import { useState } from "react";
-import CommentItem from "./CommentItem";
+import CommentItem from "./Comment";
 import "./comments.css";
 
 // function NestedComments() {
@@ -22,17 +22,14 @@ import "./comments.css";
 //       </button>
 //       <div className="comment-reply-box">
 //         {commentValues.map((singleComment) => (
-//           <Comment singleComment={singleComment} key={singleComment} />
+//           <CommentItem singleComment={singleComment} key={singleComment} />
 //         ))}
 //       </div>
 //     </main>
 //   );
 // }
 
-
-
 // Creates a unique ID for top-level comments
-
 
 function createCommentId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -86,7 +83,5 @@ function NestedComments() {
     </main>
   );
 }
-
-export default NestedComments;
 
 export default NestedComments;

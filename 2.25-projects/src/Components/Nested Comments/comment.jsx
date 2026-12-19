@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-// function Comment({ singleComment }) {
+// function CommentItem({ singleComment }) {
 //   const [isReplying, setIsReplying] = useState(false);
 //   const [replyText, setReplyText] = useState("");
 //   const [replies, setReplies] = useState([]);
@@ -57,9 +57,8 @@ import { useState } from "react";
 //   );
 // }
 
-import { useState } from "react";
-
 // Generates a simple unique ID for new replies
+
 function createCommentId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -146,5 +145,3 @@ function CommentItem({ comment }) {
 }
 
 export default CommentItem;
-
-export default Comment;

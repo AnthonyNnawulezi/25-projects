@@ -1,0 +1,58 @@
+.nested-comments-container {
+  max-width: 640px;
+  margin: 2rem auto;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  background-color: rgb(210, 180, 140);
+}
+
+.comment-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  background-color: rgb(237, 224, 204);
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.comment-textarea {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-family: inherit;
+  padding: 2px;
+}
+
+.reply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.reply-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.primary-button,
+.secondary-button,
+.reply-trigger-button {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #64748b;
+  cursor: pointer;
+}
+
+.primary-button {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.secondary-button,
+.reply-trigger-button {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
