@@ -1,4 +1,4 @@
-import { useState } from "react";
+// import { useState } from "react";
 
 // function CommentItem({ singleComment }) {
 //   const [isReplying, setIsReplying] = useState(false);
@@ -59,93 +59,75 @@ import { useState } from "react";
 
 // Generates a simple unique ID for new replies
 
-function createCommentId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
+// A tiny ID generator. Every comment and reply gets a unique number, so we
+// always have a stable `key` and can find a comment by id later.
+import { useState } from "react";
 
-// function createCommentId() {
-//   return crypto.randomUUID();
-// }
-
-// Renders a single comment and recursively renders its nested replies
-function CommentItem({ comment }) {
+function Comment({ comment, onReply }) {
+  // Is this comment's reply form open?
   const [isReplying, setIsReplying] = useState(false);
-  const [draftReply, setDraftReply] = useState("");
-  const [replies, setReplies] = useState([]);
 
-  // Opens the reply box for this specific comment
-  function handleOpenReply() {
+  // Controlled draft for this comment's reply textarea.
+  const [draft, setDraft] = useState("");
+
+  function openReplyForm() {
     setIsReplying(true);
   }
 
-  // Saves a non-empty reply and resets the reply box
-  function handleReplySubmit(event) {
-    event.preventDefault();
-    const trimmedReply = draftReply.trim();
-    if (!trimmedReply) return;
-
-    const newReply = {
-      id: createCommentId(),
-      text: trimmedReply,
-    };
-
-    setReplies((prevReplies) => [...prevReplies, newReply]);
-    setDraftReply("");
+  function cancelReply() {
+    setDraft("");
     setIsReplying(false);
   }
 
-  // Closes the reply box and clears any typed draft
-  function handleReplyCancel() {
-    setDraftReply("");
+  function submitReply(event) {
+    // Stop the browser from reloading the page on form submit.
+    event.preventDefault();
+
+    const trimmed = draft.trim();
+    if (!trimmed) return;
+
+    // Tell the parent (NestedComments) to insert this reply under our id.
+    onReply(comment.id, trimmed);
+
+    // Reset the local form.
+    setDraft("");
     setIsReplying(false);
   }
 
   return (
-    <article className="comment-item">
-      <p className="comment-text">{comment.text}</p>
+    <section className="comment">
+      <p>{comment.text}</p>
 
       <button
         type="button"
-        className="reply-trigger-button"
-        onClick={handleOpenReply}
+        className="add-comment-button"
+        onClick={openReplyForm}
       >
-        Reply
+        Add Reply
       </button>
 
       {isReplying && (
-        <form className="reply-form" onSubmit={handleReplySubmit}>
+        <form className="comment-reply-form" onSubmit={submitReply}>
           <textarea
-            className="comment-textarea"
+            cols={20}
             rows={2}
-            placeholder="Write a reply..."
-            value={draftReply}
-            onChange={(e) => setDraftReply(e.target.value)}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            aria-label={`Reply to: ${comment.text}`}
           />
-          <div className="reply-actions">
-            <button type="submit" className="primary-button">
-              Submit
-            </button>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={handleReplyCancel}
-            >
-              Cancel
-            </button>
-          </div>
+          <button type="submit">Submit</button>
+          <button type="button" onClick={cancelReply}>
+            Cancel
+          </button>
         </form>
       )}
 
-      {/* Each reply is itself a CommentItem, enabling multi-level nesting */}
-      {replies.length > 0 && (
-        <div className="comment-replies">
-          {replies.map((reply) => (
-            <CommentItem key={reply.id} comment={reply} />
-          ))}
-        </div>
-      )}
-    </article>
+      {/* Recursion: each reply is itself a Comment. This is what makes it nested. */}
+      {comment.replies.map((reply) => (
+        <Comment key={reply.id} comment={reply} onReply={onReply} />
+      ))}
+    </section>
   );
 }
 
-export default CommentItem;
+export default Comment;
