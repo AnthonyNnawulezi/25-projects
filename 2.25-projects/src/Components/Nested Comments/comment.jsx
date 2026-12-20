@@ -63,6 +63,10 @@ function createCommentId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+// function createCommentId() {
+//   return crypto.randomUUID();
+// }
+
 // Renders a single comment and recursively renders its nested replies
 function CommentItem({ comment }) {
   const [isReplying, setIsReplying] = useState(false);

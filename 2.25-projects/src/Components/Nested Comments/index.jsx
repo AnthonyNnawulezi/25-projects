@@ -1,5 +1,6 @@
 import { useState } from "react";
-import CommentItem from "./Comment";
+import Comment from "./Comment";
+import { createComment, addReplyToTree } from "./comments";
 import "./comments.css";
 
 // function NestedComments() {
@@ -31,55 +32,69 @@ import "./comments.css";
 
 // Creates a unique ID for top-level comments
 
-function createCommentId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
 function NestedComments() {
+  // The ENTIRE comment tree lives here. Each comment is
+  // { id, text, replies: [...] }.
   const [comments, setComments] = useState([]);
-  const [newCommentText, setNewCommentText] = useState("");
 
-  // Adds a top-level comment if the text is not just whitespace
-  function handleAddComment(event) {
-    event.preventDefault();
-    const trimmedText = newCommentText.trim();
-    if (!trimmedText) return;
+  // Controlled draft for the top-level textarea.
+  const [draft, setDraft] = useState("");
 
-    const newComment = {
-      id: createCommentId(),
-      text: trimmedText,
-    };
+  function handleAddComment() {
+    const trimmed = draft.trim();
 
-    setComments((prevComments) => [...prevComments, newComment]);
-    setNewCommentText("");
+    // Ignore empty or whitespace-only input.
+    if (!trimmed) return;
+
+    setComments((previousComments) => [
+      ...previousComments,
+      createComment(trimmed),
+    ]);
+
+    // Clear the textarea (works because it's controlled).
+    setDraft("");
+  }
+
+  // Called by any Comment, at any depth, when the user submits a reply.
+  function handleAddReply(parentId, replyText) {
+    const trimmed = replyText.trim();
+    if (!trimmed) return;
+
+    setComments((previousComments) =>
+      addReplyToTree(previousComments, parentId, trimmed),
+    );
   }
 
   return (
     <main className="nested-comments-container">
-      <h1>Comments</h1>
+      <label htmlFor="new-comment" className="sr-only">
+        New comment
+      </label>
+      <textarea
+        id="new-comment"
+        cols={20}
+        rows={2}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+      />
 
-      <form className="comment-composer" onSubmit={handleAddComment}>
-        <textarea
-          className="comment-textarea"
-          rows={2}
-          placeholder="Add a comment..."
-          value={newCommentText}
-          onChange={(e) => setNewCommentText(e.target.value)}
-        />
-        <button type="submit" className="primary-button">
-          Add Comment
-        </button>
-      </form>
+      <button
+        className="add-comment-button"
+        type="button"
+        onClick={handleAddComment}
+      >
+        Add Comment
+      </button>
 
-      <section className="comments-list" aria-label="Comments">
-        {comments.length === 0 ? (
-          <p>No comments yet. Start the conversation!</p>
-        ) : (
-          comments.map((comment) => (
-            <CommentItem key={comment.id} comment={comment} />
-          ))
-        )}
-      </section>
+      <div className="comment-reply-box">
+        {comments.map((comment) => (
+          <Comment
+            key={comment.id}
+            comment={comment}
+            onReply={handleAddReply}
+          />
+        ))}
+      </div>
     </main>
   );
 }
