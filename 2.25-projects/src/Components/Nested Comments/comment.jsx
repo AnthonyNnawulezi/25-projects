@@ -66,49 +66,107 @@ import CommentForm from "./CommentForm";
 // Shows ONE comment, its "Add Reply" button, and all of its replies.
 // Each reply is shown by another <Comment />, so replies can have their own
 // replies, and those can have replies too (this is called "recursion").
-function Comment({ text }) {
-  // Is the reply form open right now?
+
+function Comment({ comment }) {
+  // Determine whether the reply form is visible.
   const [isReplying, setIsReplying] = useState(false);
-  // Replies to THIS comment. Each reply is an object: { id, text }
+
+  // Store the text entered into the reply textarea.
+  const [replyText, setReplyText] = useState("");
+
+  // Store replies belonging to this specific comment.
   const [replies, setReplies] = useState([]);
 
-  function addReply(replyText) {
-    // Give every reply its own unique id so React can tell them apart
-    const newReply = { id: crypto.randomUUID(), text: replyText };
+  // Display the reply form.
+  function handleOpenReplyForm() {
+    setIsReplying(true);
+  }
 
-    // Copy the old replies and add the new one at the end
+  // Submit a new reply.
+  function handleSubmitReply(event) {
+    // Prevent the browser's default form submission.
+    event.preventDefault();
+
+    // Remove unnecessary whitespace.
+    const trimmedReply = replyText.trim();
+
+    // Prevent empty replies from being submitted.
+    if (!trimmedReply) return;
+
+    // Create a reply with its own unique ID.
+    const newReply = {
+      id: crypto.randomUUID(),
+      text: trimmedReply,
+    };
+
+    // Add the new reply to this comment's replies.
     setReplies((previousReplies) => [...previousReplies, newReply]);
-    setIsReplying(false); // close the form
+
+    // Clear and close the reply form.
+    setReplyText("");
+    setIsReplying(false);
+  }
+
+  // Discard the unfinished reply.
+  function handleCancelReply() {
+    setReplyText("");
+    setIsReplying(false);
   }
 
   return (
     <article className="comment">
-      <p className="comment-text">{text}</p>
+      {/* Display the comment's text. */}
+      <p className="comment-text">{comment.text}</p>
 
-      <button
-        type="button"
-        className="reply-button"
-        onClick={() => setIsReplying(true)}
-      >
-        Add Reply
-      </button>
-
-      {/* Show the form only while the user is replying */}
-      {isReplying && (
-        <CommentForm
-          label="Write a reply"
-          submitLabel="Submit"
-          onSubmit={addReply}
-          onCancel={() => setIsReplying(false)}
-        />
+      {/* Show the reply button when the form is closed. */}
+      {!isReplying && (
+        <button
+          type="button"
+          className="reply-button"
+          onClick={handleOpenReplyForm}
+        >
+          Add Reply
+        </button>
       )}
 
-      {/* Only draw the replies box if there is at least one reply */}
+      {/* Display the reply form when requested. */}
+      {isReplying && (
+        <form className="reply-form" onSubmit={handleSubmitReply}>
+          <label htmlFor={`reply-${comment.id}`}>Write a reply</label>
+
+          <textarea
+            id={`reply-${comment.id}`}
+            rows={2}
+            value={replyText}
+            placeholder="Write your reply..."
+            onChange={(event) => setReplyText(event.target.value)}
+          />
+
+          <div className="reply-actions">
+            <button
+              className="submit-reply-button"
+              type="submit"
+              disabled={!replyText.trim()}
+            >
+              Submit
+            </button>
+
+            <button
+              className="cancel-reply-button"
+              type="button"
+              onClick={handleCancelReply}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Recursively render replies as independent comments. */}
       {replies.length > 0 && (
-        <div className="replies">
+        <div className="comment-replies">
           {replies.map((reply) => (
-            // The key goes on the OUTERMOST element inside map()
-            <Comment key={reply.id} text={reply.text} />
+            <Comment key={reply.id} comment={reply} />
           ))}
         </div>
       )}
