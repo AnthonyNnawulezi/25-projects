@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Comment from "./Comment";
-import { createComment, addReplyToTree } from "./comments";
+import CommentForm from "./CommentForm";
 import "./comments.css";
 
 // function NestedComments() {
@@ -33,66 +33,29 @@ import "./comments.css";
 // Creates a unique ID for top-level comments
 
 function NestedComments() {
-  // The ENTIRE comment tree lives here. Each comment is
-  // { id, text, replies: [...] }.
+  // All the top-level comments. Each one is an object: { id, text }
   const [comments, setComments] = useState([]);
 
-  // Controlled draft for the top-level textarea.
-  const [draft, setDraft] = useState("");
+  function addComment(commentText) {
+    // Give every comment its own unique id so React can tell them apart
+    const newComment = { id: crypto.randomUUID(), text: commentText };
 
-  function handleAddComment() {
-    const trimmed = draft.trim();
-
-    // Ignore empty or whitespace-only input.
-    if (!trimmed) return;
-
-    setComments((previousComments) => [
-      ...previousComments,
-      createComment(trimmed),
-    ]);
-
-    // Clear the textarea (works because it's controlled).
-    setDraft("");
-  }
-
-  // Called by any Comment, at any depth, when the user submits a reply.
-  function handleAddReply(parentId, replyText) {
-    const trimmed = replyText.trim();
-    if (!trimmed) return;
-
-    setComments((previousComments) =>
-      addReplyToTree(previousComments, parentId, trimmed),
-    );
+    // Copy the old comments and add the new one at the end
+    setComments((previousComments) => [...previousComments, newComment]);
   }
 
   return (
     <main className="nested-comments-container">
-      <label htmlFor="new-comment" className="sr-only">
-        New comment
-      </label>
-      <textarea
-        id="new-comment"
-        cols={20}
-        rows={2}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+      <CommentForm
+        label="Write a comment"
+        submitLabel="Add Comment"
+        onSubmit={addComment}
       />
 
-      <button
-        className="primary-button"
-        type="button"
-        onClick={handleAddComment}
-      >
-        Add Comment
-      </button>
-
-      <div className="comment-reply-box">
+      <div className="comment-list">
         {comments.map((comment) => (
-          <Comment
-            key={comment.id}
-            comment={comment}
-            onReply={handleAddReply}
-          />
+          // key uses the unique id, NOT the text, so identical comments are fine
+          <Comment key={comment.id} text={comment.text} />
         ))}
       </div>
     </main>

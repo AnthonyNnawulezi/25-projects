@@ -63,70 +63,59 @@
 // always have a stable `key` and can find a comment by id later.
 import { useState } from "react";
 
-function Comment({ comment, onReply }) {
-  // Is this comment's reply form open?
+import { useState } from "react";
+import CommentForm from "./CommentForm";
+
+// Shows ONE comment, its "Add Reply" button, and all of its replies.
+// Each reply is shown by another <Comment />, so replies can have their own
+// replies, and those can have replies too (this is called "recursion").
+function Comment({ text }) {
+  // Is the reply form open right now?
   const [isReplying, setIsReplying] = useState(false);
+  // Replies to THIS comment. Each reply is an object: { id, text }
+  const [replies, setReplies] = useState([]);
 
-  // Controlled draft for this comment's reply textarea.
-  const [draft, setDraft] = useState("");
+  function addReply(replyText) {
+    // Give every reply its own unique id so React can tell them apart
+    const newReply = { id: crypto.randomUUID(), text: replyText };
 
-  function openReplyForm() {
-    setIsReplying(true);
-  }
-
-  function cancelReply() {
-    setDraft("");
-    setIsReplying(false);
-  }
-
-  function submitReply(event) {
-    // Stop the browser from reloading the page on form submit.
-    event.preventDefault();
-
-    const trimmed = draft.trim();
-    if (!trimmed) return;
-
-    // Tell the parent (NestedComments) to insert this reply under our id.
-    onReply(comment.id, trimmed);
-
-    // Reset the local form.
-    setDraft("");
-    setIsReplying(false);
+    // Copy the old replies and add the new one at the end
+    setReplies((previousReplies) => [...previousReplies, newReply]);
+    setIsReplying(false); // close the form
   }
 
   return (
-    <section className="comment">
-      <p>{comment.text}</p>
+    <article className="comment">
+      <p className="comment-text">{text}</p>
 
       <button
         type="button"
-        className="secondary-button"
-        onClick={openReplyForm}
+        className="reply-button"
+        onClick={() => setIsReplying(true)}
       >
         Add Reply
       </button>
 
+      {/* Show the form only while the user is replying */}
       {isReplying && (
-        <form className="reply-form" onSubmit={submitReply}>
-          <textarea
-            cols={20}
-            rows={2}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            aria-label={`Reply to: ${comment.text}`}
-          />
-          <button type="submit">Submit</button>
-          <button type="button" onClick={cancelReply}>
-            Cancel
-          </button>
-        </form>
+        <CommentForm
+          label="Write a reply"
+          submitLabel="Submit"
+          onSubmit={addReply}
+          onCancel={() => setIsReplying(false)}
+        />
       )}
 
-      {/* Recursion: each reply is itself a Comment. This is what makes it nested. */}
-      {comment.replies.map((reply) => (
-        <Comment key={reply.id} comment={reply} onReply={onReply} />
-      ))}
-    </section>
+      {/* Only draw the replies box if there is at least one reply */}
+      {replies.length > 0 && (
+        <div className="replies">
+          {replies.map((reply) => (
+            // The key goes on the OUTERMOST element inside map()
+            <Comment key={reply.id} text={reply.text} />
+          ))}
+        </div>
+      )}
+    </article>
   );
 }
 
