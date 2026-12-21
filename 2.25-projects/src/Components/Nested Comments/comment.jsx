@@ -1,4 +1,5 @@
-// import { useState } from "react";
+import { useState } from "react";
+import CommentForm from "./CommentForm";
 
 // function CommentItem({ singleComment }) {
 //   const [isReplying, setIsReplying] = useState(false);
@@ -61,10 +62,6 @@
 
 // A tiny ID generator. Every comment and reply gets a unique number, so we
 // always have a stable `key` and can find a comment by id later.
-import { useState } from "react";
-
-import { useState } from "react";
-import CommentForm from "./CommentForm";
 
 // Shows ONE comment, its "Add Reply" button, and all of its replies.
 // Each reply is shown by another <Comment />, so replies can have their own

@@ -1,9 +1,24 @@
-.nested-comments-container {
+/* .nested-comments-container {
   max-width: 640px;
   margin: 2rem auto;
   padding: 1rem;
   font-family: system-ui, sans-serif;
   background-color: rgb(210, 180, 140);
+} */
+
+.nested-comments-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
+  background-color: rgb(210, 180, 140);
+}
+
+.comment-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .comment-composer {
@@ -15,6 +30,12 @@
   padding: 10px;
   border-radius: 8px;
 }
+
+/* .comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+} */
 
 .comment-textarea {
   width: 100%;

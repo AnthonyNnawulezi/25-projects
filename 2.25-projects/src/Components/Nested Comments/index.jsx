@@ -1,7 +1,6 @@
 import { useState } from "react";
 import Comment from "./Comment";
-import CommentForm from "./CommentForm";
-import "./comments.css";
+import "./nested-comments.css";
 
 // function NestedComments() {
 //   const [commentValues, setCommentValues] = useState([]);
@@ -33,29 +32,71 @@ import "./comments.css";
 // Creates a unique ID for top-level comments
 
 function NestedComments() {
-  // All the top-level comments. Each one is an object: { id, text }
+  // Store all top-level comments.
   const [comments, setComments] = useState([]);
 
-  function addComment(commentText) {
-    // Give every comment its own unique id so React can tell them apart
-    const newComment = { id: crypto.randomUUID(), text: commentText };
+  // Store the text entered into the comment textarea.
+  const [commentText, setCommentText] = useState("");
 
-    // Copy the old comments and add the new one at the end
+  // Add a new comment.
+  function handleAddComment(event) {
+    // Prevent the browser from reloading the page.
+    event.preventDefault();
+
+    // Remove unnecessary whitespace.
+    const trimmedComment = commentText.trim();
+
+    // Prevent empty comments from being submitted.
+    if (!trimmedComment) return;
+
+    // Create a comment with a unique ID.
+    const newComment = {
+      id: crypto.randomUUID(),
+      text: trimmedComment,
+    };
+
+    // Add the new comment without modifying the previous array.
     setComments((previousComments) => [...previousComments, newComment]);
+
+    // Clear the textarea after submission.
+    setCommentText("");
   }
 
   return (
     <main className="nested-comments-container">
-      <CommentForm
-        label="Write a comment"
-        submitLabel="Add Comment"
-        onSubmit={addComment}
-      />
+      <h1>Nested Comments</h1>
 
-      <div className="comment-list">
+      {/* Form for creating a top-level comment. */}
+      <form className="comment-form" onSubmit={handleAddComment}>
+        <label htmlFor="new-comment">Write a comment</label>
+
+        <textarea
+          id="new-comment"
+          rows={3}
+          value={commentText}
+          placeholder="Write your comment..."
+          onChange={(event) => setCommentText(event.target.value)}
+        />
+
+        <button
+          className="add-comment-button"
+          type="submit"
+          disabled={!commentText.trim()}
+        >
+          Add Comment
+        </button>
+      </form>
+
+      {/* Display all top-level comments. */}
+      <div className="comments-list">
+        {comments.length === 0 && (
+          <p className="empty-comments">
+            No comments yet. Be the first to comment.
+          </p>
+        )}
+
         {comments.map((comment) => (
-          // key uses the unique id, NOT the text, so identical comments are fine
-          <Comment key={comment.id} text={comment.text} />
+          <Comment key={comment.id} comment={comment} />
         ))}
       </div>
     </main>
