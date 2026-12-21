@@ -79,7 +79,7 @@ function NestedComments() {
       />
 
       <button
-        className="add-comment-button"
+        className="primary-button"
         type="button"
         onClick={handleAddComment}
       >

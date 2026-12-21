@@ -100,14 +100,14 @@ function Comment({ comment, onReply }) {
 
       <button
         type="button"
-        className="add-comment-button"
+        className="secondary-button"
         onClick={openReplyForm}
       >
         Add Reply
       </button>
 
       {isReplying && (
-        <form className="comment-reply-form" onSubmit={submitReply}>
+        <form className="reply-form" onSubmit={submitReply}>
           <textarea
             cols={20}
             rows={2}
