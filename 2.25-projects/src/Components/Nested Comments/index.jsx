@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Comment from "./Comment";
-import "./nested-comments.css";
+import "./comments.css";
 
 // function NestedComments() {
 //   const [commentValues, setCommentValues] = useState([]);
