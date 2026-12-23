@@ -12,6 +12,7 @@ function NestedComments() {
 
   return (
     <main className="nested-comments-container">
+      <h1>Nested Comments</h1>
       <textarea
         cols={20}
         rows={2}
