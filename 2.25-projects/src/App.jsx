@@ -12,6 +12,7 @@ import FormValidation from "./Components/form-validation";
 import MusicPlayer from "./Components/Music Player ";
 import NestedComments from "./Components/Nested Comments";
 import ProductsList from "./Components/Pagination";
+import PDFViewer from "./Components/PDF Viewer";
 import ProgressStep from "./Components/Progress Step";
 import Quiz from "./Components/quiz-app";
 import RandomQuoteGenerator from "./Components/Random Quote Generator";
@@ -40,6 +41,7 @@ function App() {
       <FileUpload />
       <Quiz />
       <NestedComments />
+      <PDFViewer />
     </div>
   );
 }
