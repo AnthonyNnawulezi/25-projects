@@ -25,6 +25,10 @@
 
 .product-item {
   width: 200px;
+  cursor: pointer;
+}
+.download-button-pdf {
+  cursor: pointer;
 }
 .product-image {
   width: 70%;

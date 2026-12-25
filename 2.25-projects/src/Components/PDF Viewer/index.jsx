@@ -1,12 +1,21 @@
 import { useEffect, useState } from "react";
 import "./pdf-viewer.css";
-import { Document, Page, View } from "@react-pdf/renderer";
+import {
+  Document,
+  Page,
+  View,
+  PDFViewer as PDFPreview,
+  PDFDownloadLink,
+  Text,
+  Image,
+} from "@react-pdf/renderer";
 
 function PDFViewer() {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState("");
   const [products, setProducts] = useState([]);
-  const [showPDF, setShowPDF] = useState(false);
+  //   const [showPDF, setShowPDF] = useState(false);
+  const [selectedID, setSelectedID] = useState("");
   const PRODUCTS_URL = "https://dummyjson.com/products";
 
   async function fetchProducts() {
@@ -24,8 +33,6 @@ function PDFViewer() {
       const data = await response.json();
       const productsLists = data.products ?? [];
       setProducts(productsLists);
-
-      console.log("Products:", productsLists);
     } catch (error) {
       setErrors(error);
     } finally {
@@ -37,14 +44,50 @@ function PDFViewer() {
     fetchProducts();
   }, []);
 
+  //   function handleShowPDF(productID) {
+  // const isMatch = products.some(
+  //   (productItem) => productID === productItem.id,
+  // );
+  //   if (isMatch) setShowPDF(true);
+  // setSelectedID(productID);
+  // console.log("it a match:", isMatch);
+  //   }
+
+  const selectedProduct = products.find((product) => product.id === selectedID);
+  //   if (isMatch) setShowPDF(true);
+
+  const productPDF = selectedProduct && (
+    <Document>
+      <Page>
+        <View>
+          <Text>{selectedProduct.title}</Text>
+          <Image
+            source={selectedProduct.images ?? selectedProduct.thumbnail}
+            alt={selectedProduct.title}
+            aria-label={selectedProduct.title}
+          />
+          <Text>Description: {selectedProduct.description}</Text>
+          <Text>Category: {selectedProduct.category}</Text>
+        </View>
+      </Page>
+    </Document>
+  );
+
+  {
+    errors && <p>{errors}</p>;
+  }
+
   return (
     <main className="pdf-viewer-box">
       <h1>PDF Viewer</h1>
+      {isLoading && <p>Loading... Please wait!!</p>}
+
       <div className="products-container">
         {products.length &&
           products.map((product) => (
             <div
-              onClick={() => showPDF(true)}
+              //   onClick={() => handleShowPDF(product.id)}
+              onClick={() => setSelectedID(product.id)}
               className="product-item"
               key={product.id}
             >
@@ -59,12 +102,17 @@ function PDFViewer() {
           ))}
       </div>
 
-      {showPDF && (
-        <Document>
-          <Page>
-            <View></View>
-          </Page>
-        </Document>
+      {selectedProduct && (
+        <div>
+          <PDFPreview key={selectedProduct.id}>{productPDF}</PDFPreview>
+          <PDFDownloadLink
+            className="download-button-pdf"
+            document={productPDF}
+            fileName={`${selectedProduct.title}.pdf`}
+          >
+            Download PDF
+          </PDFDownloadLink>
+        </div>
       )}
     </main>
   );
