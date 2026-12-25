@@ -62,7 +62,7 @@ function PDFViewer() {
         <View>
           <Text>{selectedProduct.title}</Text>
           <Image
-            source={selectedProduct.images ?? selectedProduct.thumbnail}
+            source={selectedProduct.images?.[0] ?? selectedProduct.thumbnail}
             alt={selectedProduct.title}
             aria-label={selectedProduct.title}
           />
@@ -94,7 +94,7 @@ function PDFViewer() {
               <p>{product.title}</p>
               <img
                 className="product-image"
-                src={product.images ?? product.thumbnail}
+                src={product.images?.[0] ?? product.thumbnail}
                 alt=""
               />
               <span>{product.description}</span>
