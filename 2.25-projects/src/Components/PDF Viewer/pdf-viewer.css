@@ -10,27 +10,80 @@
   display: flex;
   margin: 10px auto;
   flex-direction: column;
+  max-width: 1200px;
+  padding: 0 1rem;
+  /* gap: 1.25rem; */
 }
 
 .products-container {
-  width: 80vw;
+  width: 100%;
   background-color: bisque;
+  padding: 1rem;
+  border-radius: 10px;
   display: flex;
   flex-wrap: wrap;
-  margin: 0 auto;
   gap: 10px;
   flex: 1;
-  justify-content: space-between;
-  align-items: center;
+  justify-content: space-around;
+  /* align-items: stretch; */
 }
 
 .product-item {
   width: 200px;
   cursor: pointer;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
 }
+
+.product-item.selected {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.2);
+}
+
+.product-title {
+  font-weight: 600;
+  color: #111827;
+}
+
 .download-button-pdf {
   cursor: pointer;
 }
+
 .product-image {
   width: 70%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.product-description {
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+.pdf-preview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.download-button-pdf {
+  /* align-self: flex-start; */
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  background-color: #1d4ed8;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.error-message {
+  color: #b91c1c;
+  font-weight: 600;
 }
