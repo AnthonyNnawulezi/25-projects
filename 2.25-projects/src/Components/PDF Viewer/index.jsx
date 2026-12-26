@@ -7,7 +7,7 @@ import {
   PDFViewer as PDFPreview,
   PDFDownloadLink,
   Text,
-  Image as PdfImage,
+  Image,
 } from "@react-pdf/renderer";
 
 const PRODUCTS_URL = "https://dummyjson.com/products";
@@ -126,34 +126,16 @@ function getProductImageUrl(product) {
   return product.thumbnail ?? "";
 }
 
-function sanitizeFileName(name) {
-  return name.replace(/[^a-zA-Z0-9-_]+/g, "-").toLowerCase();
-}
-
-function ProductPdfDocument({ product }) {
-  const imageUrl = getProductImageUrl(product);
-
-  return (
-    <Document>
-      <Page size="A4" style={{ padding: 24 }}>
-        <View style={{ gap: 12 }}>
-          <Text style={{ fontSize: 20, fontWeight: "bold" }}>
-            {product.title}
-          </Text>
-          {imageUrl && <PdfImage src={imageUrl} style={{ width: 220 }} />}
-          <Text>Category: {product.category}</Text>
-          <Text>Description: {product.description}</Text>
-        </View>
-      </Page>
-    </Document>
-  );
-}
-
 function PDFViewer() {
-  const [products, setProducts] = useState([]);
-  const [selectedProductId, setSelectedProductId] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [products, setProducts] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+
+  useEffect(() => {
+    fetchProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function fetchProducts() {
     try {
@@ -163,93 +145,118 @@ function PDFViewer() {
       const response = await fetch(PRODUCTS_URL);
       if (!response.ok) {
         throw new Error(
-          `Error fetching products (status ${response.status}). Please try again.`,
+          `Network error while fetching products (HTTP ${response.status})`,
         );
       }
 
       const data = await response.json();
-      const productList = Array.isArray(data.products) ? data.products : [];
-      setProducts(productList);
+      const productsList = data.products ?? [];
+
+      setProducts(productsList);
+      // Clear any previous selection — it may point to a product
+      // that no longer exists after a retry.
+      setSelectedId(null);
     } catch (error) {
+      console.error(error);
+      // Store a string, so rendering `{errorMessage}` can never throw.
       setErrorMessage(
-        error instanceof Error ? error.message : "Failed to load products.",
+        error.message || "Could not load products. Please try again.",
       );
-      setProducts([]);
     } finally {
       setIsLoading(false);
     }
   }
 
-  useEffect(() => {
-    fetchProducts();
-  }, []);
+  // Derived value: never stored, always fresh.
+  const selectedProduct = products.find((product) => product.id === selectedId);
 
-  const selectedProduct = products.find(
-    (product) => product.id === selectedProductId,
-  );
+  // Memoize the PDF document so it's only rebuilt when the selected
+  // product actually changes — not on unrelated state updates.
+  const productDocument = useMemo(() => {
+    if (!selectedProduct) return null;
 
+    const imageUrl = getProductImageUrl(selectedProduct);
+
+    return (
+      <Document>
+        <Page>
+          <View>
+            <Text>{selectedProduct.title}</Text>
+            {/* Only render <Image> when we actually have a URL */}
+            {imageUrl && <Image source={imageUrl} />}
+            <Text>Description: {selectedProduct.description}</Text>
+            <Text>Category: {selectedProduct.category}</Text>
+          </View>
+        </Page>
+      </Document>
+    );
+  }, [selectedProduct]);
+
+  // ---- Rendering: one branch per screen state --------------------------
+
+  // 1) Loading
+  if (isLoading) {
+    return (
+      <main className="pdf-viewer-box">
+        <h1>PDF Viewer</h1>
+        <p>Loading... Please wait!!</p>
+      </main>
+    );
+  }
+
+  // 2) Error — now actually rendered, with a retry button
+  if (errorMessage) {
+    return (
+      <main className="pdf-viewer-box">
+        <h1>PDF Viewer</h1>
+        <p role="alert">{errorMessage}</p>
+        <button type="button" onClick={fetchProducts}>
+          Try Again
+        </button>
+      </main>
+    );
+  }
+
+  // 3) Success
   return (
     <main className="pdf-viewer-box">
       <h1>PDF Viewer</h1>
 
-      {isLoading && <p>Loading products... Please wait.</p>}
-
-      {!isLoading && errorMessage && (
-        <p className="error-message" role="alert">
-          {errorMessage}
-        </p>
-      )}
-
-      {!isLoading && !errorMessage && products.length === 0 && (
+      {products.length === 0 ? (
         <p>No products available.</p>
+      ) : (
+        <div className="products-container">
+          {products.map((product) => (
+            <button
+              key={product.id}
+              type="button"
+              className="product-item"
+              onClick={() => setSelectedId(product.id)}
+            >
+              <p>{product.title}</p>
+              <img
+                className="product-image"
+                src={getProductImageUrl(product)}
+                alt={product.title}
+              />
+              <span>{product.description}</span>
+            </button>
+          ))}
+        </div>
       )}
 
-      {!isLoading && !errorMessage && products.length > 0 && (
-        <section className="products-container" aria-label="Products">
-          {products.map((product) => {
-            const isSelected = product.id === selectedProductId;
-            const imageUrl = getProductImageUrl(product);
-
-            return (
-              <button
-                key={product.id}
-                type="button"
-                className={`product-item ${isSelected ? "selected" : ""}`}
-                onClick={() => setSelectedProductId(product.id)}
-              >
-                <p className="product-title">{product.title}</p>
-                {imageUrl && (
-                  <img
-                    className="product-image"
-                    src={imageUrl}
-                    alt={product.title}
-                  />
-                )}
-                <span className="product-description">
-                  {product.description}
-                </span>
-              </button>
-            );
-          })}
-        </section>
-      )}
-
-      {selectedProduct && (
-        <section className="pdf-preview-section" aria-label="PDF Preview">
-          <h2>Selected Product PDF</h2>
-
-          <PDFPreview key={selectedProduct.id} width="100%" height={480}>
-            <ProductPdfDocument product={selectedProduct} />
-          </PDFPreview>
-
+      {selectedProduct && productDocument && (
+        <div>
+          {/* key forces a remount so the heavy PDF preview refreshes */}
+          <PDFPreview key={selectedProduct.id}>{productDocument}</PDFPreview>
           <PDFDownloadLink
             className="download-button-pdf"
-            document={<ProductPdfDocument product={selectedProduct} />}
-            fileName={`${sanitizeFileName(selectedProduct.title)}.pdf`}
+            document={productDocument}
+            fileName={`${selectedProduct.title}.pdf`}
           >
-            {({ loading }) => (loading ? "Preparing PDF..." : "Download PDF")}
+            Download PDF
           </PDFDownloadLink>
-        </section>
+        </div>
       )}
     </main>
   );
