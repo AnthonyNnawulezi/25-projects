@@ -7,13 +7,14 @@ import {
   PDFViewer as PDFPreview,
   PDFDownloadLink,
   Text,
-  Image,
+  Image as PdfImage,
   StyleSheet,
+  BlobProvider,
 } from "@react-pdf/renderer";
 
 const PRODUCTS_URL = "https://dummyjson.com/products";
 
-// function PDFViewer() {
+// function ProductPdfViewer() {
 //   const [isLoading, setIsLoading] = useState(false);
 //   const [errors, setErrors] = useState("");
 //   const [products, setProducts] = useState([]);
@@ -80,7 +81,7 @@ const PRODUCTS_URL = "https://dummyjson.com/products";
 //   }
 
 //   return (
-//     <main className="pdf-viewer">
+//     <main className="product-viewer">
 //       <h1>PDF Viewer</h1>
 //       {isLoading && <p>Loading... Please wait!!</p>}
 
@@ -120,20 +121,6 @@ const PRODUCTS_URL = "https://dummyjson.com/products";
 //   );
 // }
 
-import { useEffect, useState } from "react";
-
-import {
-  BlobProvider,
-  Document,
-  Image as PdfImage,
-  Page,
-  Text,
-} from "@react-pdf/renderer";
-
-import "./pdf-viewer.css";
-
-const PRODUCTS_URL = "https://dummyjson.com/products";
-
 // Retrieve one image URL from the product.
 function getImageUrl(product) {
   return product.images?.[0] || product.thumbnail || null;
@@ -155,21 +142,15 @@ async function convertImageToPng(url) {
   // Limit the image dimensions while preserving its proportions.
   const scale = Math.min(
     1,
-    800 / Math.max(photo.naturalWidth, photo.naturalHeight)
+    800 / Math.max(photo.naturalWidth, photo.naturalHeight),
   );
 
   // Create a temporary canvas.
   const canvas = document.createElement("canvas");
 
-  canvas.width = Math.max(
-    1,
-    Math.round(photo.naturalWidth * scale)
-  );
+  canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
 
-  canvas.height = Math.max(
-    1,
-    Math.round(photo.naturalHeight * scale)
-  );
+  canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
 
   // Retrieve the canvas drawing tools.
   const context = canvas.getContext("2d");
@@ -179,13 +160,7 @@ async function convertImageToPng(url) {
   }
 
   // Draw the product image onto the canvas.
-  context.drawImage(
-    photo,
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  );
+  context.drawImage(photo, 0, 0, canvas.width, canvas.height);
 
   // Return the image in PNG format.
   return canvas.toDataURL("image/png");
@@ -228,9 +203,7 @@ function ProductDocument({ product, image }) {
             }}
           />
         ) : (
-          <Text style={{ marginVertical: 20 }}>
-            Image unavailable
-          </Text>
+          <Text style={{ marginVertical: 20 }}>Image unavailable</Text>
         )}
 
         {/* Display the product description. */}
@@ -248,8 +221,7 @@ function ProductPreview({ product }) {
   const [image, setImage] = useState(null);
 
   // Track whether an image is being prepared.
-  const [isPreparingImage, setIsPreparingImage] =
-    useState(Boolean(imageUrl));
+  const [isPreparingImage, setIsPreparingImage] = useState(Boolean(imageUrl));
 
   useEffect(() => {
     // Skip conversion when the product has no image.
@@ -287,36 +259,23 @@ function ProductPreview({ product }) {
 
   // Wait for image preparation before generating the PDF.
   if (isPreparingImage) {
-    return (
-      <p role="status">Preparing product image…</p>
-    );
+    return <p role="status">Preparing product image…</p>;
   }
 
   // Generate one PDF for both preview and download.
   return (
     <BlobProvider
-      document={
-        <ProductDocument
-          product={product}
-          image={image}
-        />
-      }
+      document={<ProductDocument product={product} image={image} />}
     >
       {({ url, loading, error }) => {
         // Display PDF generation errors.
         if (error) {
-          return (
-            <p role="alert">
-              Could not create the PDF.
-            </p>
-          );
+          return <p role="alert">Could not create the PDF.</p>;
         }
 
         // Wait until the PDF is ready.
         if (loading || !url) {
-          return (
-            <p role="status">Creating PDF…</p>
-          );
+          return <p role="status">Creating PDF…</p>;
         }
 
         return (
@@ -325,24 +284,17 @@ function ProductPreview({ product }) {
 
             {!image && (
               <p>
-                The photo was unavailable. The PDF
-                includes the product details.
+                The photo was unavailable. The PDF includes the product details.
               </p>
             )}
 
             {/* Download the generated PDF. */}
-            <a
-              href={url}
-              download={`product-${product.name}.pdf`}
-            >
+            <a href={url} download={`product-${product.title}.pdf`}>
               Download PDF
             </a>
 
             {/* Preview the same generated PDF. */}
-            <iframe
-              src={url}
-              title={`PDF preview for ${product.title}`}
-            />
+            <iframe src={url} title={`PDF preview for ${product.title}`} />
           </section>
         );
       }}
@@ -351,13 +303,12 @@ function ProductPreview({ product }) {
 }
 
 // Main application component.
-export default function ProductPdfViewer() {
+function ProductPdfViewer() {
   // Store all products received from the API.
   const [products, setProducts] = useState([]);
 
   // Store the ID of the selected product.
-  const [selectedProductId, setSelectedProductId] =
-    useState(null);
+  const [selectedProductId, setSelectedProductId] = useState(null);
 
   // Track the initial API request.
   const [isLoading, setIsLoading] = useState(true);
@@ -377,9 +328,7 @@ export default function ProductPdfViewer() {
 
         // Check whether the HTTP request succeeded.
         if (!response.ok) {
-          throw new Error(
-            `Could not load products (HTTP ${response.status}).`
-          );
+          throw new Error(`Could not load products (HTTP ${response.status}).`);
         }
 
         const data = await response.json();
@@ -425,7 +374,7 @@ export default function ProductPdfViewer() {
 
   // Derive the selected product from the existing state.
   const selectedProduct = products.find(
-    (product) => product.id === selectedProductId
+    (product) => product.id === selectedProductId,
   );
 
   return (
@@ -442,22 +391,12 @@ export default function ProductPdfViewer() {
                 key={product.id}
                 type="button"
                 className="product-card"
-                aria-pressed={
-                  product.id === selectedProductId
-                }
-                onClick={() =>
-                  setSelectedProductId(product.id)
-                }
+                aria-pressed={product.id === selectedProductId}
+                onClick={() => setSelectedProductId(product.id)}
               >
                 <strong>{product.title}</strong>
 
-                {imageUrl && (
-                  <img
-                    src={imageUrl}
-                    alt=""
-                    loading="lazy"
-                  />
-                )}
+                {imageUrl && <img src={imageUrl} alt="" loading="lazy" />}
 
                 <span>{product.description}</span>
               </button>
@@ -467,10 +406,7 @@ export default function ProductPdfViewer() {
 
         {/* Display the selected product's PDF. */}
         {selectedProduct ? (
-          <ProductPreview
-            key={selectedProduct.id}
-            product={selectedProduct}
-          />
+          <ProductPreview key={selectedProduct.id} product={selectedProduct} />
         ) : (
           <p>Select a product to preview its PDF.</p>
         )}
@@ -479,4 +415,4 @@ export default function ProductPdfViewer() {
   );
 }
 
-export default PDFViewer;
+export default ProductPdfViewer;
