@@ -40,7 +40,7 @@ li {
   font-weight: bold;
 }
 
-button {
+.pagination-button {
   padding: 8px;
   background-color: #d2b48c;
   outline: none;

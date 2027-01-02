@@ -170,6 +170,7 @@ function CurrencyConverter() {
           value={amount}
           placeholder="Enter Amount"
           onChange={handleAmountChange}
+          className="amount-input"
         />
         <select value={fromCurrency} onChange={handleFromCurrencyChange}>
           {currencyOptions}
@@ -179,6 +180,7 @@ function CurrencyConverter() {
           type="number"
           value={isLoading ? "Loading..." : convertedAmount}
           readOnly
+          className="converted-amount-input"
         />
         <select onChange={handleToCurrencyChange} value={toCurrency}>
           {currencyOptions}

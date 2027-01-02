@@ -1,0 +1,15 @@
+*,
+*::after,
+*::before {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.firebase-todo-container {
+  background-color: rgb(203 213 225);
+}
+
+.todo-input {
+  border: 2px solid transparent;
+}

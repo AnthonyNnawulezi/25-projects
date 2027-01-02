@@ -8,6 +8,7 @@ import DigitalClock from "./Components/Digital Clock";
 import DragAndDrop from "./Components/Drag and Drop";
 import FileUpload from "./Components/File Upload";
 import FilterProducts from "./Components/Filter Products";
+import FirebaseTodoApp from "./Components/Firebase Todo";
 import FormValidation from "./Components/form-validation";
 import MusicPlayer from "./Components/Music Player ";
 import NestedComments from "./Components/Nested Comments";
@@ -42,6 +43,7 @@ function App() {
       <Quiz />
       <NestedComments />
       <ProductPdfViewer />
+      <FirebaseTodoApp />
     </div>
   );
 }
